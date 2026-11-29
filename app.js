@@ -14,6 +14,33 @@ let currentRole = "coach";
 
 const savePlayers = () => localStorage.setItem("xpress_players", JSON.stringify(players));
 
+// Update the matching existing Supabase Students row without inserting or deleting records.
+async function syncPlayerAgeGroupToSupabase(player) {
+  if (!authUser || currentRole !== "coach") {
+    throw new Error("Please sign in with the Coach account before syncing.");
+  }
+
+  const { data: matches, error: findError } = await supabase
+    .from("Students")
+    .select("id, Student_name")
+    .eq("Student_name", player.name);
+
+  if (findError) throw findError;
+  if (!matches || matches.length === 0) {
+    throw new Error("No matching student was found in Supabase for: " + player.name);
+  }
+  if (matches.length > 1) {
+    throw new Error("More than one Supabase record has this name. No record was changed: " + player.name);
+  }
+
+  const { error: updateError } = await supabase
+    .from("Students")
+    .update({ Age_group: player.group || null })
+    .eq("id", matches[0].id);
+
+  if (updateError) throw updateError;
+}
+
 // Supabase configuration for Xpress Cricket Academy.
 const SUPABASE_URL = "https://ayrixcmsfkxqweizwlyv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_s3JLAtdLjX6q0X_PGoTb2Q_V2xy91G9";
@@ -383,9 +410,22 @@ function renderPlayers() {
       const player = players.find(p => p.id === Number(select.dataset.group));
       if (!player) return;
 
+      const previousGroup = player.group;
       player.group = select.value;
       savePlayers();
       render();
+
+      syncPlayerAgeGroupToSupabase(player)
+        .then(() => {
+          alert("Age Group saved successfully in this device and Supabase.");
+        })
+        .catch(error => {
+          console.error("Supabase Age Group update failed:", error);
+          alert(
+            "Age Group is saved on this device, but Supabase was not updated. " +
+            (error.message || "Please check the Students table permissions and try again.")
+          );
+        });
     });
   });
 
