@@ -1,6 +1,6 @@
 (() => {alert("JavaScript Working"); window.addEventListener("error", function(e) {
   const box = document.querySelector("#login-error");
-  if (box) box.textContent = "App Error: " + e.message + " (Line " + e.lineno + ")";
+  if (box) box.textContent = "App Error: " + e.message + " (Line " + e.lineno + ")"; 
 }); 
 const $ = s => document.querySelector(s);
 const GROUPS = ["Under 10", "Under 12", "Under 14", "Under 16", "Under 19"];
@@ -136,20 +136,83 @@ $("#logout-btn").addEventListener("click", async () => {
 });
 $("#refresh-approvals")?.addEventListener("click", loadApprovals);
 
+
 async function renderMyChild() {
   if (!cloudStudent) return;
+
+  const target = $("#my-child-details");
+  target.textContent = "Loading your child's details...";
+
+  const studentId = cloudStudent.id;
+
+  const [attendanceResult, performanceResult, feesResult] =
+    await Promise.all([
+      supabase.from("attendance")
+        .select("*")
+        .eq("student_id", studentId)
+        .order("attendance_date", { ascending: false }),
+
+      supabase.from("performance")
+        .select("*")
+        .eq("student_id", studentId)
+        .order("match_date", { ascending: false }),
+
+      supabase.from("fees")
+        .select("*")
+        .eq("students_id", studentId)
+        .order("fee_year", { ascending: false })
+    ]);
+
+  if (attendanceResult.error || performanceResult.error || feesResult.error) {
+    target.textContent = "Could not load your child's records. Please contact the coach.";
+    return;
+  }
+
   let photoMarkup = "";
   if (cloudStudent.Photo_url) {
-    const { data } = await supabase.storage.from("student-photos").createSignedUrl(cloudStudent.Photo_url, 3600);
-    if (data?.signedUrl) photoMarkup = `<p><img src="${data.signedUrl}" alt="Child photo" style="max-width:150px;border-radius:12px"></p>`;
+    const { data } = await supabase.storage
+      .from("student-photos")
+      .createSignedUrl(cloudStudent.Photo_url, 3600);
+
+    if (data?.signedUrl) {
+      photoMarkup = `<p><img src="${data.signedUrl}" alt="Child photo" style="max-width:150px;border-radius:12px"></p>`;
+    }
   }
-  $("#my-child-details").innerHTML = `${photoMarkup}<b>${escapeHtml(cloudStudent.Student_name)}</b>
-    <p>Date of birth: ${escapeHtml(cloudStudent.Date_of_birth || "—")}</p>
-    <p>Age group: ${escapeHtml(cloudStudent.Age_group || "—")}</p>
-    <p>Parent: ${escapeHtml(cloudStudent.Parent_name || "—")}</p>
-    <p>Parent mobile: ${escapeHtml(cloudStudent.Parent_mobile || "—")}</p>
-    <p>Registration status: ${escapeHtml(cloudStudent.Approval_status || "Pending")}</p>`;
+
+  const attendanceRows = attendanceResult.data || [];
+  const performanceRows = performanceResult.data || [];
+  const feeRows = feesResult.data || [];
+
+  target.innerHTML = `
+    ${photoMarkup}
+    <h3>My Child Details</h3>
+    <p><b>Name:</b> ${escapeHtml(cloudStudent.Student_name)}</p>
+    <p><b>Date of Birth:</b> ${escapeHtml(cloudStudent.Date_of_birth || "—")}</p>
+    <p><b>Age Group:</b> ${escapeHtml(cloudStudent.Age_group || "—")}</p>
+    <p><b>Parent:</b> ${escapeHtml(cloudStudent.Parent_name || "—")}</p>
+    <p><b>Mobile:</b> ${escapeHtml(cloudStudent.Parent_mobile || "—")}</p>
+
+    <h3>Attendance</h3>
+    ${attendanceRows.length ? attendanceRows.map(r =>
+      `<p>${escapeHtml(r.attendance_date)} - ${escapeHtml(r.status)}</p>`
+    ).join("") : "<p>No attendance records available.</p>"}
+
+    <h3>Performance</h3>
+    ${performanceRows.length ? performanceRows.map(r =>
+      `<p><b>${escapeHtml(r.match_date || "—")}</b><br>
+      ${escapeHtml(r.performance_details || "—")}<br>
+      Coach Remarks: ${escapeHtml(r.coach_remarks || "—")}</p>`
+    ).join("") : "<p>No performance records available.</p>"}
+
+    <h3>Fees Details</h3>
+    ${feeRows.length ? feeRows.map(r =>
+      `<p>${escapeHtml(r.fee_month || "")} ${escapeHtml(r.fee_year || "")} -
+      ₹${escapeHtml(r.amount)} -
+      ${escapeHtml(r.payment_status || "Pending")}</p>`
+    ).join("") : "<p>No fee records available.</p>"}
+  `;
 }
+
 async function loadApprovals() {
   const target = $("#approval-list");
   if (!target || currentRole !== "coach") return;
