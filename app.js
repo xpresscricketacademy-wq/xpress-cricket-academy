@@ -50,6 +50,123 @@ alert("Xpress App JavaScript Loaded");
 let authUser = null;
 let cloudStudent = null;
 
+// Xpress Cricket Academy - Password Recovery
+
+const forgotPasswordBtn = document.createElement("button");
+forgotPasswordBtn.type = "button";
+forgotPasswordBtn.textContent = "Forgot Password?";
+forgotPasswordBtn.className = "secondary";
+
+$("#auth-password").insertAdjacentElement(
+  "afterend",
+  forgotPasswordBtn
+);
+
+const recoveryPanel = document.createElement("div");
+recoveryPanel.id = "password-recovery-panel";
+recoveryPanel.className = "hidden";
+
+recoveryPanel.innerHTML = `
+  <h3>Reset Your Password</h3>
+  <input id="reset-new-password"
+    type="password"
+    placeholder="New password"
+    minlength="8">
+  <input id="reset-confirm-password"
+    type="password"
+    placeholder="Confirm new password">
+  <button id="save-new-password" type="button">
+    Update Password
+  </button>
+  <p id="reset-message"></p>
+`;
+
+$("#login-screen").appendChild(recoveryPanel);
+
+// Send password reset email
+forgotPasswordBtn.addEventListener("click", async () => {
+  const email = $("#auth-email").value.trim().toLowerCase();
+
+  if (!email) {
+    return showAuthError("Enter your registered email address.");
+  }
+
+  showAuthError("Sending password reset link...");
+
+  const redirectTo =
+    window.location.origin + window.location.pathname;
+
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email,
+    { redirectTo }
+  );
+
+  showAuthError(
+    error
+      ? error.message
+      : "Password reset link sent. Please check your email."
+  );
+});
+
+// Detect recovery link
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    authUser = session?.user || null;
+
+    $("#app").classList.add("hidden");
+    $("#login-screen").classList.remove("hidden");
+
+    recoveryPanel.classList.remove("hidden");
+    forgotPasswordBtn.classList.add("hidden");
+    $("#reset-message").textContent =
+      "Enter your new password below.";
+  }
+});
+
+// Save new password
+$("#save-new-password").addEventListener("click", async () => {
+  const password = $("#reset-new-password").value;
+  const confirm = $("#reset-confirm-password").value;
+
+  if (password.length < 8) {
+    return $("#reset-message").textContent =
+      "Password must be at least 8 characters.";
+  }
+
+  if (password !== confirm) {
+    return $("#reset-message").textContent =
+      "Passwords do not match.";
+  }
+
+  $("#reset-message").textContent = "Updating password...";
+
+  const { error } = await supabase.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    $("#reset-message").textContent = error.message;
+    return;
+  }
+
+  await supabase.auth.signOut();
+  authUser = null;
+
+  history.replaceState(
+    {},
+    document.title,
+    window.location.pathname + window.location.search
+  );
+
+  recoveryPanel.classList.add("hidden");
+  forgotPasswordBtn.classList.remove("hidden");
+
+  $("#auth-password").value = "";
+  $("#reset-message").textContent = "";
+
+  showAuthError("Password updated successfully. Please login.");
+});
+
 function showAuthError(message) {
   $("#login-error").textContent = message;
 }
