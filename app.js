@@ -222,8 +222,16 @@ async function login() {
       authUser = null;
       return showAuthError("This email is not authorized as Coach.");
     }
-    showApp("coach");
-    await loadApprovals();
+    try {
+  await loadAcademyPlayersFromSupabase();
+} catch (error) {
+  return showAuthError(
+    "Could not load 114 players: " + error.message
+  );
+}
+
+showApp("coach");
+await loadApprovals();
   } else {
     if (email === COACH_EMAIL) {
       await supabase.auth.signOut();
