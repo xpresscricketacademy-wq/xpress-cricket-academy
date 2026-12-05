@@ -50,6 +50,26 @@ alert("Xpress App JavaScript Loaded");
 let authUser = null;
 let cloudStudent = null;
 
+async function loadAcademyPlayersFromSupabase() {
+  const { data, error } = await supabase
+    .from("academy_players")
+    .select("id, player_name, age_group")
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  players = (data || [])
+    .map(row => ({
+      id: Number(row.id),
+      name: row.player_name || "",
+      group: row.age_group || "",
+      jersey: "",
+      contact: ""
+    }))
+    .filter(player => player.name.trim() !== "");
+
+}
+
 // Xpress Cricket Academy - Password Recovery
 
 const forgotPasswordBtn = document.createElement("button");
