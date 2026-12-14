@@ -11,7 +11,24 @@ let parentAccounts = JSON.parse(localStorage.getItem("xpress_parent_accounts") |
 let performance = JSON.parse(localStorage.getItem("xpress_performance") || "{}");
 let activeParent = null;
 let currentRole = "coach";
+async function loadAcademyPlayersFromSupabase() {
+  const { data, error } = await supabase
+    .from("academy_players")
+    .select("id, player_name, age_group")
+    .order("id", { ascending: true });
 
+  if (error) throw error;
+
+  players = (data || [])
+    .map(row => ({
+      id: Number(row.id),
+      name: row.player_name || "",
+      group: row.age_group || "",
+      jersey: "",
+      contact: ""
+    }))
+    .filter(player => player.name.trim() !== "");
+}
 const savePlayers = () => localStorage.setItem("xpress_players", JSON.stringify(players));
 
 // Update the matching existing Supabase Students row without inserting or deleting records.
