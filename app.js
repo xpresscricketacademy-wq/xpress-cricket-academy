@@ -306,7 +306,7 @@ $("#register-btn").addEventListener("click", async () => {
     Student_name: student,
     Date_of_birth: dob,
     Parent_name: parent,
-    Parent_mobile: mobile,
+    parent_mobile: mobile,
     Age_group: group,
     Photo_url: photoPath,
     Approval_status: "Pending"
