@@ -39,8 +39,8 @@ async function syncPlayerAgeGroupToSupabase(player) {
 
   const { data: matches, error: findError } = await supabase
     .from("Students")
-    .select("id, Student_name")
-    .eq("Student_name", player.name);
+    .select("*")
+.eq("Student _name", player.name);
 
   if (findError) throw findError;
   if (!matches || matches.length === 0) {
