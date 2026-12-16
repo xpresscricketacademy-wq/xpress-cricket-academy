@@ -375,11 +375,11 @@ async function renderMyChild() {
   target.innerHTML = `
     ${photoMarkup}
     <h3>My Child Details</h3>
-    <p><b>Name:</b> ${escapeHtml(cloudStudent.Student_name)}</p>
+    <p><b>Name:</b> ${escapeHtmlcloudStudent["Student _name"]}</p>
     <p><b>Date of Birth:</b> ${escapeHtml(cloudStudent.Date_of_birth || "—")}</p>
     <p><b>Age Group:</b> ${escapeHtml(cloudStudent.Age_group || "—")}</p>
     <p><b>Parent:</b> ${escapeHtml(cloudStudent.Parent_name || "—")}</p>
-    <p><b>Mobile:</b> ${escapeHtml(cloudStudent.Parent_mobile || "—")}</p>
+    <p><b>Mobile:</b> ${escapeHtmlcloudStudent["Parent _mobile"] || "—")}</p>
 
     <h3>Attendance</h3>
     ${attendanceRows.length ? attendanceRows.map(r =>
@@ -410,7 +410,7 @@ async function loadApprovals() {
   if (error) { target.textContent = "Could not load registrations: " + error.message; return; }
   if (!data.length) { target.textContent = "No registrations yet."; return; }
   target.innerHTML = `<table><thead><tr><th>Child</th><th>DOB</th><th>Parent</th><th>Mobile</th><th>Age group</th><th>Status</th><th>Action</th></tr></thead><tbody>${
-    data.map(s => `<tr><td>${escapeHtml(s.Student_name || "")}</td><td>${escapeHtml(s.Date_of_birth || "")}</td><td>${escapeHtml(s.Parent_name || "")}</td><td>${escapeHtml(s.Parent_mobile || "")}</td><td>${escapeHtml(s.Age_group || "")}</td><td>${escapeHtml(s.Approval_status || "Pending")}</td><td>${String(s.Approval_status).toLowerCase() === "pending" ? `<button class="primary" data-approve="${s.id}">Approve</button> <button class="secondary" data-reject="${s.id}">Reject</button>` : "—"}</td></tr>`).join("")
+    data.map(s => `<tr><td>${escapeHtml(s["Student _name"] || "")}</td><td>${escapeHtml(s.Date_of_birth || "")}</td><td>${escapeHtml(s.Parent_name || "")}</td><td>${escapeHtml(s["Parent _mobile"]|| "")}</td><td>${escapeHtml(s.Age_group || "")}</td><td>${escapeHtml(s.Approval_status || "Pending")}</td><td>${String(s.Approval_status).toLowerCase() === "pending" ? `<button class="primary" data-approve="${s.id}">Approve</button> <button class="secondary" data-reject="${s.id}">Reject</button>` : "—"}</td></tr>`).join("")
   }</tbody></table>`;
   target.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", () => setApproval(btn.dataset.approve, "Approved")));
   target.querySelectorAll("[data-reject]").forEach(btn => btn.addEventListener("click", () => setApproval(btn.dataset.reject, "Rejected")));
