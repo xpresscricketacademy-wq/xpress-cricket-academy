@@ -3,7 +3,7 @@
   if (box) box.textContent = "App Error: " + e.message + " (Line " + e.lineno + ")"; 
 }); 
 const $ = s => document.querySelector(s);
-const GROUPS = ["Under 10", "Under 12", "Under 14", "Under 16", "Under 19"];
+const GROUPS = ["Under 10", "Under 12", "Under 14", "Under 16", "Under 19"]; 
 
 let players = JSON.parse(localStorage.getItem("xpress_players") || "[]");
 let attendance = JSON.parse(localStorage.getItem("xpress_attendance") || "{}");
