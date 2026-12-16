@@ -375,11 +375,11 @@ async function renderMyChild() {
   target.innerHTML = `
     ${photoMarkup}
     <h3>My Child Details</h3>
-    <p><b>Name:</b> ${escapeHtmlcloudStudent["Student _name"]}</p>
+    <p><b>Name:</b> ${escapeHtml(cloudStudent["Student _name"])}</p>
     <p><b>Date of Birth:</b> ${escapeHtml(cloudStudent.Date_of_birth || "—")}</p>
     <p><b>Age Group:</b> ${escapeHtml(cloudStudent.Age_group || "—")}</p>
     <p><b>Parent:</b> ${escapeHtml(cloudStudent.Parent_name || "—")}</p>
-    <p><b>Mobile:</b> ${escapeHtmlcloudStudent["Parent _mobile"] || "—")}</p>
+    <p><b>Mobile:</b> ${escapeHtml(cloudStudent["Parent _mobile"] || "—")}</p>
 
     <h3>Attendance</h3>
     ${attendanceRows.length ? attendanceRows.map(r =>
