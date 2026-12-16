@@ -305,7 +305,7 @@ $("#register-btn").addEventListener("click", async () => {
     parent_user_id: data.user.id,
     Student_name: student,
     Date_of_birth: dob,
-    Parent_name: parent,
+    parent_name: parent,
     parent_mobile: mobile,
     Age_group: group,
     Photo_url: photoPath,
