@@ -1,4 +1,4 @@
-const CACHE = "xpress-academy-v3";
+const CACHE = "xpress-academy-v4";
 
 const ASSETS = [
   "./",
