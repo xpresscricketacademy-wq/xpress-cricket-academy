@@ -303,10 +303,10 @@ $("#register-btn").addEventListener("click", async () => {
   }
   const payload = {
     parent_user_id: data.user.id,
-    Student_name: student,
+    "Student _name": student,
     Date_of_birth: dob,
     parent_name: parent,
-    parent_mobile: mobile,
+   "Parent _mobile": mobile,
     Age_group: group,
     Photo_url: photoPath,
     Approval_status: "Pending"
