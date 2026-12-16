@@ -3,7 +3,7 @@
   if (box) box.textContent = "App Error: " + e.message + " (Line " + e.lineno + ")"; 
 }); 
 const $ = s => document.querySelector(s);
-const GROUPS = ["Under 10", "Under 12", "Under 14", "Under 16", "Under 19"]; 
+const GROUPS = ["Under 10", "Under 12", "Under 14", "Under 16", "Under 19"];
 
 let players = JSON.parse(localStorage.getItem("xpress_players") || "[]");
 let attendance = JSON.parse(localStorage.getItem("xpress_attendance") || "{}");
@@ -40,7 +40,7 @@ async function syncPlayerAgeGroupToSupabase(player) {
   const { data: matches, error: findError } = await supabase
     .from("Students")
     .select("*")
-.eq("Student _name", player.name);
+    .eq("Student _name", player.name);
 
   if (findError) throw findError;
   if (!matches || matches.length === 0) {
@@ -306,7 +306,7 @@ $("#register-btn").addEventListener("click", async () => {
     "Student _name": student,
     Date_of_birth: dob,
     Parent_name: parent,
-   "Parent _mobile": mobile,
+    "Parent _mobile": mobile,
     Age_group: group,
     Photo_url: photoPath,
     Approval_status: "Pending"
@@ -410,7 +410,7 @@ async function loadApprovals() {
   if (error) { target.textContent = "Could not load registrations: " + error.message; return; }
   if (!data.length) { target.textContent = "No registrations yet."; return; }
   target.innerHTML = `<table><thead><tr><th>Child</th><th>DOB</th><th>Parent</th><th>Mobile</th><th>Age group</th><th>Status</th><th>Action</th></tr></thead><tbody>${
-    data.map(s => `<tr><td>${escapeHtml(s["Student _name"] || "")}</td><td>${escapeHtml(s.Date_of_birth || "")}</td><td>${escapeHtml(s.Parent_name || "")}</td><td>${escapeHtml(s["Parent _mobile"]|| "")}</td><td>${escapeHtml(s.Age_group || "")}</td><td>${escapeHtml(s.Approval_status || "Pending")}</td><td>${String(s.Approval_status).toLowerCase() === "pending" ? `<button class="primary" data-approve="${s.id}">Approve</button> <button class="secondary" data-reject="${s.id}">Reject</button>` : "—"}</td></tr>`).join("")
+    data.map(s => `<tr><td>${escapeHtml(s["Student _name"] || "")}</td><td>${escapeHtml(s.Date_of_birth || "")}</td><td>${escapeHtml(s.Parent_name || "")}</td><td>${escapeHtml(s["Parent _mobile"] || "")}</td><td>${escapeHtml(s.Age_group || "")}</td><td>${escapeHtml(s.Approval_status || "Pending")}</td><td>${String(s.Approval_status).toLowerCase() === "pending" ? `<button class="primary" data-approve="${s.id}">Approve</button> <button class="secondary" data-reject="${s.id}">Reject</button>` : "—"}</td></tr>`).join("")
   }</tbody></table>`;
   target.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", () => setApproval(btn.dataset.approve, "Approved")));
   target.querySelectorAll("[data-reject]").forEach(btn => btn.addEventListener("click", () => setApproval(btn.dataset.reject, "Rejected")));
