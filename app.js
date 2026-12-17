@@ -1,4 +1,4 @@
-(() => {alert("JavaScript Working"); window.addEventListener("error", function(e) {
+(() => { window.addEventListener("error", function(e) {
   const box = document.querySelector("#login-error");
   if (box) box.textContent = "App Error: " + e.message + " (Line " + e.lineno + ")"; 
 }); 
@@ -39,7 +39,7 @@ async function syncPlayerAgeGroupToSupabase(player) {
 
   const { data: matches, error: findError } = await supabase
     .from("Students")
-    .select("*")
+    .select("id")
     .eq("Student _name", player.name);
 
   if (findError) throw findError;
@@ -63,29 +63,9 @@ const SUPABASE_URL = "https://ayrixcmsfkxqweizwlyv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_s3JLAtdLjX6q0X_PGoTb2Q_V2xy91G9";
 const COACH_EMAIL = "xpresscricketacademy@gmail.com"; 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-alert("Xpress App JavaScript Loaded");
 let authUser = null;
 let cloudStudent = null;
 
-async function loadAcademyPlayersFromSupabase() {
-  const { data, error } = await supabase
-    .from("academy_players")
-    .select("id, player_name, age_group")
-    .order("id", { ascending: true });
-
-  if (error) throw error;
-
-  players = (data || [])
-    .map(row => ({
-      id: Number(row.id),
-      name: row.player_name || "",
-      group: row.age_group || "",
-      jersey: "",
-      contact: ""
-    }))
-    .filter(player => player.name.trim() !== "");
-
-}
 
 // Xpress Cricket Academy - Password Recovery
 
@@ -217,6 +197,21 @@ function showApp(role) {
   if (role === "parent") {
     document.querySelectorAll(".nav-item").forEach(el => el.classList.add("hidden"));
     $("#parent-dashboard-page").classList.remove("hidden");
+
+    // Hide the coach-only approval requests panel from parent accounts.
+    const approvalList = $("#approval-list");
+    if (approvalList) {
+      let section = approvalList;
+      const parentPage = $("#parent-dashboard-page");
+      while (section && section !== parentPage) {
+        if (/Pending\s*\/\s*Approved Requests/i.test(section.textContent || "")) {
+          section.classList.add("hidden");
+          break;
+        }
+        section = section.parentElement;
+      }
+    }
+
     $("#page-title").textContent = "My Child";
     renderMyChild();
   } else {
@@ -838,7 +833,7 @@ $("#save-performance")?.addEventListener("click", () => {
     runs: Number($("#runs-input").value || 0),
     wickets: Number($("#wickets-input").value || 0)
   };
-  localStorage.setItem("xpress_performance", JSON.stringify(performance)); 
+  localStorage.setItem("xpress_performance", JSON.stringify(performance));
   renderPerformance();
 });
 })();        
