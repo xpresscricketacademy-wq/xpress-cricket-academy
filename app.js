@@ -838,7 +838,7 @@ $("#save-performance")?.addEventListener("click", () => {
     runs: Number($("#runs-input").value || 0),
     wickets: Number($("#wickets-input").value || 0)
   };
-  localStorage.setItem("xpress_performance", JSON.stringify(performance));
+  localStorage.setItem("xpress_performance", JSON.stringify(performance)); 
   renderPerformance();
 });
 })();        
